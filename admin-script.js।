@@ -1,0 +1,450 @@
+/* =========================================
+   BRS TOURNAMENT - ADMIN SCRIPT
+========================================= */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+    getFirestore,
+    collection,
+    getDocs,
+    addDoc,
+    doc,
+    writeBatch,
+    serverTimestamp,
+    Timestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+/* FIREBASE CONFIG */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAJNyhp0yDs7AUnxpujsySKy8YMGkdi6eM",
+    authDomain: "brs-tournament-3c8b3.firebaseapp.com",
+    projectId: "brs-tournament-3c8b3",
+    storageBucket: "brs-tournament-3c8b3.firebasestorage.app",
+    messagingSenderId: "239134872443",
+    appId: "1:239134872443:web:19c43768d56ebf536023de"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const ADMIN_UID = "h7tMHgudUZXZaJDl9lvnvseJU2H2";
+
+let payments = {};
+let matches = {};
+
+/* HELPER */
+
+function get(id) {
+    return document.getElementById(id);
+}
+
+function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]);
+}
+
+function show(id, text) {
+    if (get(id)) get(id).textContent = text;
+}
+
+function dateText(value) {
+    if (!value) return "Not set";
+    if (value.toDate) return value.toDate().toLocaleString();
+    return String(value);
+}
+
+function isAdmin() {
+    return auth.currentUser &&
+        auth.currentUser.uid === ADMIN_UID;
+}
+
+/* LOGIN */
+
+window.adminLogin = async function () {
+    const email = get("adminEmail").value.trim();
+    const password = get("adminPassword").value;
+
+    if (!email || !password) {
+        show("loginMessage", "Email ও Password দাও।");
+        return;
+    }
+
+    try {
+        show("loginMessage", "Logging in...");
+
+        const result = await signInWithEmailAndPassword(
+            auth, email, password
+        );
+
+        if (result.user.uid !== ADMIN_UID) {
+            await signOut(auth);
+            show("loginMessage", "এই অ্যাকাউন্ট Admin নয়।");
+        }
+    } catch (error) {
+        show("loginMessage", "Login failed: " + error.message);
+    }
+};
+
+/* LOGOUT */
+
+window.adminLogout = async function () {
+    await signOut(auth);
+};
+
+/* AUTH CHECK */
+
+onAuthStateChanged(auth, async user => {
+    if (user && user.uid === ADMIN_UID) {
+        get("adminLogin").style.display = "none";
+        get("adminDashboard").style.display = "block";
+
+        await refreshDashboard();
+    } else {
+        get("adminLogin").style.display = "flex";
+        get("adminDashboard").style.display = "none";
+    }
+});
+
+/* DASHBOARD REFRESH */
+
+async function refreshDashboard() {
+    try {
+        await loadPlayers();
+        await loadMatches();
+        await loadEntries();
+        await loadPayments();
+    } catch (error) {
+        console.error(error);
+        alert("Dashboard error: " + error.message);
+    }
+}
+
+/* PLAYERS */
+
+async function loadPlayers() {
+    const snapshot = await getDocs(collection(db, "players"));
+
+    get("totalPlayers").textContent = snapshot.size;
+
+    let html = "";
+
+    snapshot.forEach(item => {
+        const p = item.data();
+
+        html += `
+            <div class="player-item">
+                <p><b>Name:</b> ${safe(p.playerName)}</p>
+                <p><b>Username:</b> ${safe(p.username)}</p>
+                <p><b>Email:</b> ${safe(p.email)}</p>
+                <p><b>Phone:</b> ${safe(p.phone)}</p>
+                <p><b>UID:</b> ${safe(item.id)}</p>
+            </div>
+        `;
+    });
+
+    get("playerList").innerHTML = html || "No players found.";
+}
+
+/* MATCHES */
+
+async function loadMatches() {
+    const snapshot = await getDocs(collection(db, "matches"));
+
+    matches = {};
+
+    get("roomMatchSelect").innerHTML =
+        '<option value="">Select Match</option>';
+
+    let html = "";
+
+    snapshot.forEach(item => {
+        const m = item.data();
+        matches[item.id] = m;
+
+        get("roomMatchSelect").innerHTML += `
+            <option value="${safe(item.id)}">
+                ${safe(m.matchName)}
+            </option>
+        `;
+
+        html += `
+            <div class="match-item">
+                <p><b>Match:</b> ${safe(m.matchName)}</p>
+                <p><b>Mode:</b> ${safe(m.matchMode)}</p>
+                <p><b>Date:</b> ${safe(dateText(m.matchDate))}</p>
+                <p><b>Price:</b> ৳${safe(m.matchPrice)}</p>
+                <p><b>ID:</b> ${safe(item.id)}</p>
+            </div>
+        `;
+    });
+
+    get("totalMatches").textContent = snapshot.size;
+    get("matchList").innerHTML = html || "No matches yet.";
+}
+
+/* ENTRIES */
+
+async function loadEntries() {
+    const snapshot = await getDocs(collection(db, "matches"));
+
+    let html = "";
+
+    for (const matchDoc of snapshot.docs) {
+        const match = matchDoc.data();
+
+        const entries = await getDocs(
+            collection(db, "matches", matchDoc.id, "entries")
+        );
+
+        entries.forEach(item => {
+            const entry = item.data();
+            const names = Array.isArray(entry.gamerNames)
+                ? entry.gamerNames
+                : [];
+
+            html += `
+                <div class="entry-item">
+                    <p><b>Match:</b> ${safe(match.matchName)}</p>
+                    <p><b>Mode:</b> ${safe(match.matchMode)}</p>
+                    <p><b>Player UID:</b> ${safe(entry.userId)}</p>
+                    <p><b>Gamer Names:</b></p>
+                    <p>${names.map(safe).join("<br>")}</p>
+                    <p><b>Status:</b> ${safe(entry.status)}</p>
+                </div>
+            `;
+        });
+    }
+
+    get("entryList").innerHTML = html || "No entries found.";
+}
+
+/* PAYMENTS */
+
+async function loadPayments() {
+    const snapshot = await getDocs(collection(db, "payments"));
+
+    payments = {};
+
+    let html = "";
+    let pending = 0;
+
+    snapshot.forEach(item => {
+        const p = item.data();
+
+        payments[item.id] = p;
+
+        if (p.status === "pending") {
+            pending++;
+
+            html += `
+                <div class="payment-item">
+                    <p><b>Match ID:</b> ${safe(p.matchId)}</p>
+                    <p><b>Player UID:</b> ${safe(p.userId)}</p>
+                    <p><b>Transaction ID:</b> ${safe(p.transactionId)}</p>
+
+                    <button onclick="approvePayment('${safe(item.id)}')">
+                        APPROVE
+                    </button>
+
+                    <button onclick="rejectPayment('${safe(item.id)}')">
+                        REJECT
+                    </button>
+                </div>
+            `;
+        }
+    });
+
+    get("pendingPayments").textContent = pending;
+    get("paymentList").innerHTML =
+        html || "No pending payments.";
+}
+
+/* APPROVE PAYMENT */
+
+window.approvePayment = async function (paymentId) {
+    if (!isAdmin()) return;
+
+    const p = payments[paymentId];
+
+    if (!p || !confirm("Payment Approve করবে?")) return;
+
+    try {
+        const batch = writeBatch(db);
+
+        const paymentRef = doc(db, "payments", paymentId);
+
+        const entryRef = doc(
+            db, "matches", p.matchId, "entries", p.userId
+        );
+
+        const approvedRef = doc(
+            db, "matches", p.matchId,
+            "approvedPlayers", p.userId
+        );
+
+        batch.update(paymentRef, {
+            status: "approved",
+            approvedAt: serverTimestamp()
+        });
+
+        batch.update(entryRef, {
+            status: "confirmed",
+            approvedAt: serverTimestamp()
+        });
+
+        batch.set(approvedRef, {
+            userId: p.userId,
+            paymentId: paymentId,
+            approvedAt: serverTimestamp()
+        });
+
+        await batch.commit();
+
+        alert("Payment Approved!");
+        await refreshDashboard();
+
+    } catch (error) {
+        alert("Approval Error: " + error.message);
+    }
+};
+
+/* REJECT PAYMENT */
+
+window.rejectPayment = async function (paymentId) {
+    if (!isAdmin()) return;
+
+    const p = payments[paymentId];
+
+    if (!p || !confirm("Payment Reject করবে?")) return;
+
+    try {
+        const batch = writeBatch(db);
+
+        batch.update(doc(db, "payments", paymentId), {
+            status: "rejected",
+            rejectedAt: serverTimestamp()
+        });
+
+        batch.update(
+            doc(db, "matches", p.matchId, "entries", p.userId),
+            {
+                status: "rejected",
+                rejectedAt: serverTimestamp()
+            }
+        );
+
+        await batch.commit();
+
+        alert("Payment Rejected!");
+        await refreshDashboard();
+
+    } catch (error) {
+        alert("Reject Error: " + error.message);
+    }
+};
+
+/* CREATE MATCH */
+
+window.createMatch = async function () {
+    if (!isAdmin()) return;
+
+    const matchName = get("matchName").value.trim();
+    const matchMode = get("matchMode").value;
+    const matchDate = get("matchDate").value;
+    const matchPrice = Number(get("matchPrice").value);
+
+    if (!matchName || !matchMode || !matchDate) {
+        show("matchMessage", "সব তথ্য পূরণ করো।");
+        return;
+    }
+
+    if (!Number.isFinite(matchPrice) || matchPrice < 0) {
+        show("matchMessage", "সঠিক Match Price দাও।");
+        return;
+    }
+
+    try {
+        await addDoc(collection(db, "matches"), {
+            matchName,
+            matchMode,
+            matchDate,
+            matchPrice,
+            createdAt: serverTimestamp()
+        });
+
+        show("matchMessage", "Match created successfully!");
+
+        get("matchName").value = "";
+        get("matchMode").value = "";
+        get("matchDate").value = "";
+        get("matchPrice").value = "";
+
+        await loadMatches();
+
+    } catch (error) {
+        show("matchMessage", "Error: " + error.message);
+    }
+};
+
+/* SAVE ROOM DETAILS */
+
+window.saveRoomDetails = async function () {
+    if (!isAdmin()) return;
+
+    const matchId = get("roomMatchSelect").value;
+    const roomId = get("roomId").value.trim();
+    const roomPassword = get("roomPassword").value.trim();
+
+    const releaseValue = get("releaseTime").value;
+    const expiryValue = get("expiryTime").value;
+
+    if (!matchId || !roomId || !roomPassword ||
+        !releaseValue || !expiryValue) {
+        show("roomMessage", "সব তথ্য পূরণ করো।");
+        return;
+    }
+
+    const releaseDate = new Date(releaseValue);
+    const expiryDate = new Date(expiryValue);
+
+    if (expiryDate <= releaseDate) {
+        show("roomMessage", "Expiry Time অবশ্যই Release Time-এর পরে হতে হবে।");
+        return;
+    }
+
+    try {
+        await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+            .then(async module => {
+                await setDoc(doc(db, "roomSecrets", matchId), {
+                    roomId,
+                    roomPassword,
+                    releaseAt: Timestamp.fromDate(releaseDate),
+                    expiresAt: Timestamp.fromDate(expiryDate),
+                    updatedAt: serverTimestamp()
+                });
+            });
+
+        show("roomMessage", "Room Details saved successfully!");
+
+        get("roomId").value = "";
+        get("roomPassword").value = "";
+
+    } catch (error) {
+        show("roomMessage", "Error: " + error.message);
+    }
+};
