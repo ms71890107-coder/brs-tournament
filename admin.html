@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080808">
+    <title>BRS TOURNAMENT - ADMIN PANEL</title>
+    <link rel="stylesheet" href="./admin-style.css">
+</head>
+<body>
+
+    <section id="adminLogin" class="login-container">
+        <div class="login-card">
+            <h1>BRS <span>TOURNAMENT</span></h1>
+            <h2>ADMIN LOGIN</h2>
+
+            <input type="email" id="adminEmail"
+                placeholder="Admin Email Address">
+
+            <input type="password" id="adminPassword"
+                placeholder="Admin Password">
+
+            <button onclick="adminLogin()">LOGIN TO ADMIN PANEL</button>
+            <p id="loginMessage"></p>
+        </div>
+    </section>
+
+    <section id="adminDashboard" style="display:none;">
+
+        <header class="admin-header">
+            <h1>BRS <span>ADMIN</span></h1>
+            <button onclick="adminLogout()">LOGOUT</button>
+        </header>
+
+        <main class="dashboard">
+
+            <h2>ADMIN DASHBOARD</h2>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Total Players</h3>
+                    <p id="totalPlayers">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Total Matches</h3>
+                    <p id="totalMatches">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Pending Payments</h3>
+                    <p id="pendingPayments">0</p>
+                </div>
+            </div>
+
+            <section class="panel-card">
+                <h2>REGISTERED PLAYERS</h2>
+                <div id="playerList">Loading Players...</div>
+            </section>
+
+            <section class="panel-card">
+                <h2>MATCH ENTRIES</h2>
+                <div id="entryList">Loading Entries...</div>
+            </section>
+
+            <section class="panel-card">
+                <h2>PAYMENT APPROVAL</h2>
+                <div id="paymentList">Loading Payments...</div>
+            </section>
+
+            <section class="panel-card">
+                <h2>CREATE TOURNAMENT MATCH</h2>
+
+                <input type="text" id="matchName"
+                    placeholder="Match Name">
+
+                <select id="matchMode">
+                    <option value="">Select Match Mode</option>
+                    <option value="Solo">Solo</option>
+                    <option value="Duo">Duo</option>
+                    <option value="Squad">Squad</option>
+                </select>
+
+                <label>Match Date and Time</label>
+                <input type="datetime-local" id="matchDate">
+
+                <input type="number" id="matchPrice"
+                    placeholder="Match Price" min="0">
+
+                <button onclick="createMatch()">CREATE MATCH</button>
+                <p id="matchMessage"></p>
+            </section>
+
+            <section class="panel-card">
+                <h2>MANAGE MATCH ROOM</h2>
+
+                <select id="roomMatchSelect">
+                    <option value="">Select Match</option>
+                </select>
+
+                <input type="text" id="roomId" placeholder="Room ID">
+
+                <input type="text" id="roomPassword"
+                    placeholder="Room Password">
+
+                <label>Room Information Release Time</label>
+                <input type="datetime-local" id="releaseTime">
+
+                <label>Room Information Expiry Time</label>
+                <input type="datetime-local" id="expiryTime">
+
+                <button onclick="saveRoomDetails()">SAVE ROOM DETAILS</button>
+                <p id="roomMessage"></p>
+
+                <p class="help-text">
+                    Room details are visible only to approved players
+                    during the release and expiry period.
+                </p>
+            </section>
+
+            <section class="panel-card">
+                <h2>TOURNAMENT MATCHES</h2>
+                <div id="matchList">Loading Matches...</div>
+            </section>
+
+        </main>
+    </section>
+
+    <footer>© 2026 BRS TOURNAMENT. All Rights Reserved.</footer>
+
+    <script type="module" src="./admin-script.js"></script>
+
+</body>
+</html>
