@@ -476,4 +476,4 @@ window.saveRoomDetails = async function () {
     } catch (error) {
         show("roomMessage", "Error: " + error.message);
     }
-};
+}
