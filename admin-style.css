@@ -1,0 +1,217 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080808;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #250000, #080808 70%);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    background: #151515;
+    padding: 30px 22px;
+    border: 1px solid #ff2020;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 0 25px #400000;
+}
+
+.login-card h1 {
+    font-size: 25px;
+    margin-bottom: 25px;
+}
+
+.login-card h1 span,
+.admin-header h1 span {
+    color: #ff2020;
+}
+
+.login-card h2,
+.dashboard > h2,
+.panel-card h2 {
+    color: #ff3030;
+    margin-bottom: 18px;
+}
+
+input, select {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    background: #080808;
+    color: white;
+    border: 1px solid #ff2020;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+input:focus, select:focus {
+    outline: 1px solid #ff5555;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    color: #ccc;
+    font-size: 14px;
+}
+
+button {
+    background: #e60000;
+    color: white;
+    border: none;
+    padding: 13px 18px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ff3030;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.login-card button {
+    width: 100%;
+    margin-top: 15px;
+}
+
+#loginMessage,
+#matchMessage,
+#roomMessage {
+    margin-top: 15px;
+    color: #ff7777;
+    overflow-wrap: anywhere;
+}
+
+.admin-header {
+    background: #151515;
+    padding: 18px;
+    border-bottom: 2px solid #ff2020;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-header h1 {
+    font-size: 22px;
+}
+
+.dashboard {
+    padding: 22px 15px;
+    max-width: 1000px;
+    margin: auto;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.stat-card,
+.panel-card {
+    background: #151515;
+    border: 1px solid #ff2020;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    color: #ccc;
+}
+
+.stat-card p {
+    font-size: 28px;
+    color: #ff3030;
+    margin-top: 10px;
+}
+
+.panel-card {
+    margin-bottom: 22px;
+}
+
+.panel-card h2 {
+    font-size: 19px;
+}
+
+#playerList,
+#entryList,
+#paymentList,
+#matchList {
+    overflow-x: auto;
+}
+
+.player-item,
+.entry-item,
+.payment-item,
+.match-item {
+    background: #080808;
+    border: 1px solid #333;
+    border-radius: 7px;
+    padding: 14px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.player-item p,
+.entry-item p,
+.payment-item p,
+.match-item p {
+    margin: 7px 0;
+    color: #ccc;
+}
+
+.panel-card button {
+    margin-top: 10px;
+    margin-right: 6px;
+}
+
+.help-text {
+    color: #aaa;
+    font-size: 13px;
+    margin-top: 12px;
+    line-height: 1.5;
+}
+
+footer {
+    background: #111;
+    padding: 20px;
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    border-top: 1px solid #ff2020;
+}
+
+@media (max-width: 480px) {
+    .admin-header h1 {
+        font-size: 17px;
+    }
+
+    .admin-header button {
+        padding: 10px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+}
