@@ -1,3 +1,4 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
@@ -16,11 +17,10 @@ import {
     serverTimestamp,
     collection,
     getDocs,
-    addDoc,
     query,
-    where,
-    getDoc
+    where
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
 
 const firebaseConfig = {
     apiKey: "AIzaSyAJNyhp0yDs7AUnxpujsySKy8YMGkdi6eM",
@@ -33,8 +33,8 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestor
-  e(app);
+const db = getFirestore(app);
+
 
 function showMessage(id, message) {
     const element = document.getElementById(id);
@@ -43,21 +43,33 @@ function showMessage(id, message) {
 
 function createElement(tag, text, className) {
     const element = document.createElement(tag);
-    if (text !== undefined) element.textContent = text;
-    if (className) element.className = className;
+
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+
+    if (className) {
+        element.className = className;
+    }
+
     return element;
 }
+
 
 window.toggleMenu = function() {
     document.getElementById("menu")?.classList.toggle("show");
 };
 
+
+// PLAYER REGISTRATION
+
 window.registerPlayer = async function() {
-    const playerName = document.getElementById("playerName").value.trim();
-    const username = document.getElementById("username").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const phone = document.getElementById("phone").value.trim();
-    const password = document.getElementById("password").value;
+    const playerName = document.getElementById("playerName")?.value.trim();
+    const username = document.getElementById("username")?.value.trim();
+    const email = document.getElementById("email")?.value.trim();
+    const phone = document.getElementById("phone")?.value.trim();
+    const password = document.getElementById("password")?.value;
+
     const button = document.querySelector("#registerCard button");
 
     if (!playerName || !username || !email || !phone || !password) {
@@ -71,12 +83,19 @@ window.registerPlayer = async function() {
     }
 
     try {
-        button.disabled = true;
+        if (button) button.disabled = true;
+
         showMessage("registerMessage", "Account তৈরি হচ্ছে...");
 
-        const result = await createUserWithEmailAndPassword(auth, email, password);
+        const result = await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
 
-        await updateProfile(result.user, { displayName: playerName });
+        await updateProfile(result.user, {
+            displayName: playerName
+        });
 
         await setDoc(doc(db, "players", result.user.uid), {
             playerName,
@@ -87,34 +106,63 @@ window.registerPlayer = async function() {
         });
 
         showMessage("registerMessage", "Registration সফল হয়েছে!");
+
     } catch (error) {
         showMessage("registerMessage", "সমস্যা: " + error.message);
+
     } finally {
-        button.disabled = false;
+        if (button) button.disabled = false;
     }
 };
 
+
+// PLAYER LOGIN
+
 window.loginPlayer = async function() {
-    const email = document.getElementById("loginUsername").value.trim();
-    const password = document.getElementById("loginPassword").value;
+    const email = document.getElementById("loginUsername")?.value.trim();
+    const password = document.getElementById("loginPassword")?.value;
+
+    if (!email || !password) {
+        showMessage("loginMessage", "Email এবং Password দাও।");
+        return;
+    }
 
     try {
+        showMessage("loginMessage", "Login হচ্ছে...");
+
         await signInWithEmailAndPassword(auth, email, password);
+
         showMessage("loginMessage", "Login সফল হয়েছে!");
+
     } catch (error) {
         showMessage("loginMessage", "Login সমস্যা: " + error.message);
     }
 };
 
+
+// PLAYER LOGOUT
+
 window.logoutPlayer = async function() {
-    await signOut(auth);
+    try {
+        await signOut(auth);
+    } catch (error) {
+        console.error("Logout Error:", error);
+    }
 };
+
+
+// LOAD ALL MATCHES
 
 async function loadTournaments() {
     const container = document.getElementById("tournamentList");
 
+    if (!container) return;
+
+    container.textContent = "Match লোড হচ্ছে...";
+
     try {
         const snapshot = await getDocs(collection(db, "matches"));
+
         container.innerHTML = "";
 
         if (snapshot.empty) {
@@ -124,7 +172,12 @@ async function loadTournaments() {
 
         snapshot.forEach(matchDoc => {
             const match = matchDoc.data();
-            const card = createElement("div", undefined, "tournament-card");
+
+            const card = createElement(
+                "div",
+                undefined,
+                "tournament-card"
+            );
 
             card.append(
                 createElement("h3", match.matchName || "Tournament"),
@@ -135,70 +188,126 @@ async function loadTournaments() {
 
             container.appendChild(card);
         });
+
     } catch (error) {
-        container.textContent = "Match লোড হয়নি: " + error.message;
+        console.error("Match Loading Error:", error);
+
+        container.textContent =
+            "Match লোড হয়নি: " + error.message;
     }
 }
 
+
+// LOAD PLAYER MATCHES
+
 async function loadMyMatches() {
     const container = document.getElementById("myMatchList");
+
+    if (!container) return;
+
     const user = auth.currentUser;
 
     if (!user) {
-        container.textContent = "Login করলে তোমার Match এখানে দেখা যাবে।";
+        container.textContent =
+            "Login করলে তোমার Match এখানে দেখা যাবে।";
         return;
     }
 
     try {
-        const q = query(collection(db, "payments"), where("userId", "==", user.uid));
+        const q = query(
+            collection(db, "payments"),
+            where("userId", "==", user.uid)
+        );
+
         const snapshot = await getDocs(q);
+
         container.innerHTML = "";
 
         if (snapshot.empty) {
-            container.textContent = "তুমি এখনো কোনো Match-এ Join করোনি।";
+            container.textContent =
+                "তুমি এখনো কোনো Match-এ Join করোনি।";
             return;
         }
 
-        for (const paymentDoc of snapshot.docs) {
+        snapshot.forEach(paymentDoc => {
             const payment = paymentDoc.data();
-            const card = createElement("div", undefined, "tournament-card");
+
+            const card = createElement(
+                "div",
+                undefined,
+                "tournament-card"
+            );
 
             card.append(
-                createElement("h3", "Match ID: " + payment.matchId),
-                createElement("p", "Transaction ID: " + payment.transactionId),
-                createElement("p", "Status: " + payment.status)
+                createElement("h3", "Match ID: " + (payment.matchId || "")),
+                createElement("p", "Transaction ID: " + (payment.transactionId || "")),
+                createElement("p", "Status: " + (payment.status || "Pending"))
             );
 
             container.appendChild(card);
-        }
+        });
+
     } catch (error) {
-        container.textContent = "তথ্য লোড হয়নি: " + error.message;
+        console.error("My Match Error:", error);
+
+        container.textContent =
+            "তথ্য লোড হয়নি: " + error.message;
     }
 }
 
+
+// AUTHENTICATION STATE
+
 onAuthStateChanged(auth, async user => {
-    document.getElementById("registerCard").style.display = user ? "none" : "block";
-    document.getElementById("loginCard").style.display = user ? "none" : "block";
-    document.getElementById("playerProfile").style.display = user ? "block" : "none";
+
+    const registerCard = document.getElementById("registerCard");
+    const loginCard = document.getElementById("loginCard");
+    const playerProfile = document.getElementById("playerProfile");
+
+    if (registerCard) {
+        registerCard.style.display = user ? "none" : "block";
+    }
+
+    if (loginCard) {
+        loginCard.style.display = user ? "none" : "block";
+    }
+
+    if (playerProfile) {
+        playerProfile.style.display = user ? "block" : "none";
+    }
 
     if (user) {
-        showMessage("playerWelcome", "Welcome, " + (user.displayName || user.email));
+        showMessage(
+            "playerWelcome",
+            "Welcome, " + (user.displayName || user.email)
+        );
     }
 
     await loadMyMatches();
 });
 
+
+// INITIAL LOAD
+
 loadTournaments();
 
-console.log("BRS TOURNAMENT ConnectedMatch
-            if ("serviceWorker" in navigator) {
+console.log("BRS TOURNAMENT Connected!");
+
+
+// SERVICE WORKER
+
+if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
+
         navigator.serviceWorker.register("./service-worker.js")
+
             .then(() => {
                 console.log("BRS App Ready!");
             })
+
             .catch(error => {
                 console.log("Service Worker Error:", error);
             });
+
     });
 }
