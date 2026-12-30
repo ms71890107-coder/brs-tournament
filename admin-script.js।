@@ -1,3 +1,4 @@
+
 /* =========================================
    BRS TOURNAMENT - ADMIN SCRIPT
 ========================================= */
@@ -17,10 +18,14 @@ import {
     getDocs,
     addDoc,
     doc,
+    setDoc,
     writeBatch,
     serverTimestamp,
     Timestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+/* SCRIPT TEST */
+alert("ADMIN SCRIPT WORKING");
 
 /* FIREBASE CONFIG */
 
@@ -42,7 +47,7 @@ const ADMIN_UID = "h7tMHgudUZXZaJDl9lvnvseJU2H2";
 let payments = {};
 let matches = {};
 
-/* HELPER */
+/* HELPER FUNCTIONS */
 
 function get(id) {
     return document.getElementById(id);
@@ -58,8 +63,10 @@ function safe(value) {
     })[c]);
 }
 
-function show(id, text) {
-    if (get(id)) get(id).textContent = text;
+function show(id, message) {
+    if (get(id)) {
+        get(id).textContent = message;
+    }
 }
 
 function dateText(value) {
@@ -88,14 +95,21 @@ window.adminLogin = async function () {
         show("loginMessage", "Logging in...");
 
         const result = await signInWithEmailAndPassword(
-            auth, email, password
+            auth,
+            email,
+            password
         );
 
         if (result.user.uid !== ADMIN_UID) {
             await signOut(auth);
             show("loginMessage", "এই অ্যাকাউন্ট Admin নয়।");
+            return;
         }
+
+        show("loginMessage", "Login successful!");
+
     } catch (error) {
+        console.error("LOGIN ERROR:", error);
         show("loginMessage", "Login failed: " + error.message);
     }
 };
@@ -103,7 +117,11 @@ window.adminLogin = async function () {
 /* LOGOUT */
 
 window.adminLogout = async function () {
-    await signOut(auth);
+    try {
+        await signOut(auth);
+    } catch (error) {
+        alert("Logout Error: " + error.message);
+    }
 };
 
 /* AUTH CHECK */
@@ -114,6 +132,7 @@ onAuthStateChanged(auth, async user => {
         get("adminDashboard").style.display = "block";
 
         await refreshDashboard();
+
     } else {
         get("adminLogin").style.display = "flex";
         get("adminDashboard").style.display = "none";
@@ -128,9 +147,10 @@ async function refreshDashboard() {
         await loadMatches();
         await loadEntries();
         await loadPayments();
+
     } catch (error) {
-        console.error(error);
-        alert("Dashboard error: " + error.message);
+        console.error("DASHBOARD ERROR:", error);
+        alert("Dashboard Error: " + error.message);
     }
 }
 
@@ -213,6 +233,7 @@ async function loadEntries() {
 
         entries.forEach(item => {
             const entry = item.data();
+
             const names = Array.isArray(entry.gamerNames)
                 ? entry.gamerNames
                 : [];
@@ -270,6 +291,7 @@ async function loadPayments() {
     });
 
     get("pendingPayments").textContent = pending;
+
     get("paymentList").innerHTML =
         html || "No pending payments.";
 }
@@ -316,6 +338,7 @@ window.approvePayment = async function (paymentId) {
         await batch.commit();
 
         alert("Payment Approved!");
+
         await refreshDashboard();
 
     } catch (error) {
@@ -351,6 +374,7 @@ window.rejectPayment = async function (paymentId) {
         await batch.commit();
 
         alert("Payment Rejected!");
+
         await refreshDashboard();
 
     } catch (error) {
@@ -413,8 +437,13 @@ window.saveRoomDetails = async function () {
     const releaseValue = get("releaseTime").value;
     const expiryValue = get("expiryTime").value;
 
-    if (!matchId || !roomId || !roomPassword ||
-        !releaseValue || !expiryValue) {
+    if (
+        !matchId ||
+        !roomId ||
+        !roomPassword ||
+        !releaseValue ||
+        !expiryValue
+    ) {
         show("roomMessage", "সব তথ্য পূরণ করো।");
         return;
     }
@@ -423,21 +452,21 @@ window.saveRoomDetails = async function () {
     const expiryDate = new Date(expiryValue);
 
     if (expiryDate <= releaseDate) {
-        show("roomMessage", "Expiry Time অবশ্যই Release Time-এর পরে হতে হবে।");
+        show(
+            "roomMessage",
+            "Expiry Time অবশ্যই Release Time-এর পরে হতে হবে।"
+        );
         return;
     }
 
     try {
-        await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
-            .then(async module => {
-                await setDoc(doc(db, "roomSecrets", matchId), {
-                    roomId,
-                    roomPassword,
-                    releaseAt: Timestamp.fromDate(releaseDate),
-                    expiresAt: Timestamp.fromDate(expiryDate),
-                    updatedAt: serverTimestamp()
-                });
-            });
+        await setDoc(doc(db, "roomSecrets", matchId), {
+            roomId,
+            roomPassword,
+            releaseAt: Timestamp.fromDate(releaseDate),
+            expiresAt: Timestamp.fromDate(expiryDate),
+            updatedAt: serverTimestamp()
+        });
 
         show("roomMessage", "Room Details saved successfully!");
 
