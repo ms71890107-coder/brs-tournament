@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +10,7 @@
 </head>
 <body>
 
+    <!-- ADMIN LOGIN -->
     <section id="adminLogin" class="login-container">
         <div class="login-card">
             <h1>BRS <span>TOURNAMENT</span></h1>
@@ -21,22 +22,27 @@
             <input type="password" id="adminPassword"
                 placeholder="Admin Password">
 
-            <button onclick="adminLogin()">LOGIN TO ADMIN PANEL</button>
+            <button type="button" onclick="adminLogin()">
+                LOGIN TO ADMIN PANEL
+            </button>
+
             <p id="loginMessage"></p>
         </div>
     </section>
 
+    <!-- ADMIN DASHBOARD -->
     <section id="adminDashboard" style="display:none;">
 
         <header class="admin-header">
             <h1>BRS <span>ADMIN</span></h1>
-            <button onclick="adminLogout()">LOGOUT</button>
+            <button type="button" onclick="adminLogout()">LOGOUT</button>
         </header>
 
         <main class="dashboard">
 
             <h2>ADMIN DASHBOARD</h2>
 
+            <!-- STATISTICS -->
             <div class="stats">
                 <div class="stat-card">
                     <h3>Total Players</h3>
@@ -54,44 +60,50 @@
                 </div>
             </div>
 
+            <!-- REGISTERED PLAYERS -->
             <section class="panel-card">
                 <h2>REGISTERED PLAYERS</h2>
                 <div id="playerList">Loading Players...</div>
             </section>
 
+            <!-- MATCH ENTRIES -->
             <section class="panel-card">
                 <h2>MATCH ENTRIES</h2>
                 <div id="entryList">Loading Entries...</div>
             </section>
 
+            <!-- PAYMENT APPROVAL -->
             <section class="panel-card">
                 <h2>PAYMENT APPROVAL</h2>
                 <div id="paymentList">Loading Payments...</div>
             </section>
 
+            <!-- CREATE MATCH -->
             <section class="panel-card">
                 <h2>CREATE TOURNAMENT MATCH</h2>
 
                 <input type="text" id="matchName"
                     placeholder="Match Name">
 
+                <label>Match Mode</label>
                 <select id="matchMode">
-                    <option value="">Select Match Mode</option>
-                    <option value="Solo">Solo</option>
-                    <option value="Duo">Duo</option>
-                    <option value="Squad">Squad</option>
+                    <option value="Squad">Squad Only</option>
                 </select>
 
                 <label>Match Date and Time</label>
                 <input type="datetime-local" id="matchDate">
 
                 <input type="number" id="matchPrice"
-                    placeholder="Match Price" min="0">
+                    placeholder="Entry Fee" min="0">
 
-                <button onclick="createMatch()">CREATE MATCH</button>
+                <button type="button" onclick="createMatch()">
+                    CREATE MATCH
+                </button>
+
                 <p id="matchMessage"></p>
             </section>
 
+            <!-- ROOM DETAILS -->
             <section class="panel-card">
                 <h2>MANAGE MATCH ROOM</h2>
 
@@ -99,7 +111,8 @@
                     <option value="">Select Match</option>
                 </select>
 
-                <input type="text" id="roomId" placeholder="Room ID">
+                <input type="text" id="roomId"
+                    placeholder="Room ID">
 
                 <input type="text" id="roomPassword"
                     placeholder="Room Password">
@@ -110,24 +123,88 @@
                 <label>Room Information Expiry Time</label>
                 <input type="datetime-local" id="expiryTime">
 
-                <button onclick="saveRoomDetails()">SAVE ROOM DETAILS</button>
-                <p id="roomMessage"></p>
+                <button type="button" onclick="saveRoomDetails()">
+                    SAVE ROOM DETAILS
+                </button>
 
-                <p class="help-text">
-                    Room details are visible only to approved players
-                    during the release and expiry period.
-                </p>
+                <p id="roomMessage"></p>
             </section>
 
+            <!-- MATCH LIST -->
             <section class="panel-card">
                 <h2>TOURNAMENT MATCHES</h2>
                 <div id="matchList">Loading Matches...</div>
             </section>
 
+            <!-- MATCH RESULTS -->
+            <section class="panel-card">
+                <h2>ADD MATCH RESULTS</h2>
+
+                <label>Select Match</label>
+                <select id="resultMatchSelect">
+                    <option value="">Select Match</option>
+                </select>
+
+                <input type="text" id="resultSquadName"
+                    placeholder="Squad Name">
+
+                <input type="number" id="killPoints"
+                    placeholder="Kill Points" min="0">
+
+                <input type="number" id="positionPoints"
+                    placeholder="Position Points" min="0">
+
+                <button type="button" onclick="saveMatchResult()">
+                    SAVE RESULT
+                </button>
+
+                <p id="resultMessage"></p>
+
+                <h3>RESULT LIST</h3>
+                <div id="adminResultList">
+                    Select a match to view results.
+                </div>
+
+                <button type="button" onclick="publishMatchResults()">
+                    PUBLISH MATCH RESULTS
+                </button>
+
+                <p id="publishMessage"></p>
+            </section>
+
+            <!-- CHAMPIONS -->
+            <section class="panel-card">
+                <h2>ADD CHAMPIONS</h2>
+
+                <label>Select Match</label>
+                <select id="championMatchSelect">
+                    <option value="">Select Match</option>
+                </select>
+
+                <input type="text" id="championSquadName"
+                    placeholder="Winning Squad Name">
+
+                <textarea id="championDescription"
+                    placeholder="Champion Description"></textarea>
+
+                <button type="button" onclick="addChampion()">
+                    ADD CHAMPION
+                </button>
+
+                <p id="championMessage"></p>
+
+                <h3>CHAMPIONS LIST</h3>
+                <div id="adminChampionList">
+                    Loading Champions...
+                </div>
+            </section>
+
         </main>
     </section>
 
-    <footer>© 2026 BRS TOURNAMENT. All Rights Reserved.</footer>
+    <footer>
+        © 2026 BRS TOURNAMENT. All Rights Reserved.
+    </footer>
 
     <script type="module" src="./admin-script.js"></script>
 
