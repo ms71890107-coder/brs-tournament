@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -10,115 +11,228 @@
     <link rel="manifest" href="./manifest.json">
     <link rel="stylesheet" href="./style.css">
 </head>
-
 <body>
 
-    <header class="header">
-        <div class="logo">BRS <span>TOURNAMENT</span></div>
-        <button class="menu-btn" onclick="toggleMenu()">☰</button>
-    </header>
+<header class="main-header">
+    <div class="logo">BRS <span>TOURNAMENT</span></div>
+    <button id="logoutBtn" type="button">LOGOUT</button>
+</header>
 
-    <nav id="menu" class="menu">
-        <a href="#home">Home</a>
-        <a href="#tournaments">Matches</a>
-        <a href="#results">Results</a>
-        <a href="#account">Player Account</a>
-        <a href="#contact">Contact</a>
-    </nav>
+<main class="container">
 
-    <main>
+    <section id="authSection">
 
-        <section id="home" class="hero">
-            <p class="tag">FREE FIRE ESPORTS</p>
+        <div class="welcome-box">
+            <h1>WELCOME TO BRS</h1>
+            <p>YOUR SQUAD. YOUR BATTLE. YOUR VICTORY.</p>
+        </div>
 
-            <h1>
-                WELCOME TO<br>
-                <span>BRS TOURNAMENT</span>
-            </h1>
+        <div class="auth-card">
 
-            <p>Play Hard. Fight Smart. Become Champion.</p>
+            <div class="auth-tabs">
+                <button id="showLoginBtn" type="button">LOGIN</button>
+                <button id="showRegisterBtn" type="button">REGISTER</button>
+            </div>
 
-            <a href="#tournaments" class="btn">
-                EXPLORE MATCHES
-            </a>
-        </section>
+            <form id="loginForm">
+                <h2>PLAYER LOGIN</h2>
 
-        <section id="tournaments" class="section">
-            <h2>🔥 UPCOMING MATCHES</h2>
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" required placeholder="Enter Email">
 
-            <div id="tournamentList">
-                Loading Matches...
+                <label>Password</label>
+                <input type="password" id="loginPassword" required placeholder="Enter Password">
+
+                <button type="submit" class="primary-btn">LOGIN NOW</button>
+                <p id="loginMessage" class="message"></p>
+            </form>
+
+            <form id="registerForm" style="display:none;">
+                <h2>CREATE ACCOUNT</h2>
+
+                <label>Captain Name</label>
+                <input type="text" id="playerName" required placeholder="Captain Name">
+
+                <label>Username</label>
+                <input type="text" id="username" required placeholder="Username">
+
+                <label>Phone Number</label>
+                <input type="tel" id="phone" required placeholder="Phone Number">
+
+                <label>Email Address</label>
+                <input type="email" id="registerEmail" required placeholder="Email">
+
+                <label>Password</label>
+                <input type="password" id="registerPassword" minlength="6" required placeholder="Password">
+
+                <button type="submit" class="primary-btn">CREATE ACCOUNT</button>
+                <p id="registerMessage" class="message"></p>
+            </form>
+
+        </div>
+    </section>
+
+    <section id="dashboardSection" style="display:none;">
+
+        <div class="welcome-card">
+            <div>
+                <p>WELCOME BACK</p>
+                <h2 id="welcomePlayerName">Player</h2>
+            </div>
+            <div class="squad-badge">SQUAD ONLY</div>
+        </div>
+
+        <nav class="main-nav">
+            <button class="nav-btn" data-section="matchesPage">MATCHES</button>
+            <button class="nav-btn" data-section="myMatchesPage">MY SQUADS</button>
+            <button class="nav-btn" data-section="championsPage">CHAMPIONS</button>
+            <button class="nav-btn" data-section="topperPage">TOPPER</button>
+            <button class="nav-btn" data-section="profilePage">PROFILE</button>
+        </nav>
+
+        <section id="matchesPage" class="page-section">
+            <div class="section-heading">
+                <h2>AVAILABLE MATCHES</h2>
+                <p>Join with your complete squad of four players.</p>
+            </div>
+
+            <div id="matchesList">
+                <p class="empty-message">Loading matches...</p>
             </div>
         </section>
 
-        <section id="results" class="section">
-            <h2>🏆 MATCH RESULTS</h2>
-            <div id="resultList">
-                Results will appear here.
+        <section id="myMatchesPage" class="page-section" style="display:none;">
+            <div class="section-heading">
+                <h2>MY SQUADS</h2>
+                <p>Your joined tournament matches.</p>
+            </div>
+
+            <div id="myMatchesList">
+                <p class="empty-message">No squad joined yet.</p>
             </div>
         </section>
 
-        <section id="account" class="section">
-            <h2>PLAYER ACCOUNT</h2>
-
-            <div class="tournament-card" id="registerCard">
-                <h3>CREATE ACCOUNT</h3>
-
-                <input id="playerName" placeholder="Player Name">
-                <input id="username" placeholder="Choose Username">
-                <input id="email" type="email" placeholder="Email Address">
-                <input id="phone" type="tel" placeholder="Mobile Number">
-                <input id="password" type="password" placeholder="Create Password">
-
-                <button class="btn" onclick="registerPlayer()">
-                    REGISTER NOW
-                </button>
-
-                <p id="registerMessage"></p>
+        <section id="championsPage" class="page-section" style="display:none;">
+            <div class="section-heading">
+                <h2>🏆 CHAMPIONS</h2>
+                <p>Meet the winning squads.</p>
             </div>
 
-            <div class="tournament-card" id="loginCard">
-                <h3>PLAYER LOGIN</h3>
-
-                <input id="loginUsername" type="email" placeholder="Email Address">
-                <input id="loginPassword" type="password" placeholder="Password">
-
-                <button class="btn" onclick="loginPlayer()">
-                    LOGIN NOW
-                </button>
-
-                <p id="loginMessage"></p>
-            </div>
-
-            <div class="tournament-card" id="playerProfile" style="display:none;">
-                <h3>MY ACCOUNT</h3>
-                <p id="playerWelcome"></p>
-
-                <button class="btn" onclick="logoutPlayer()">
-                    LOGOUT
-                </button>
+            <div id="championsList">
+                <p class="empty-message">Champion information will appear here.</p>
             </div>
         </section>
 
-        <section id="myMatches" class="section">
-            <h2>🎮 MY MATCHES</h2>
-            <div id="myMatchList">
-                Login করলে তোমার ম্যাচ দেখা যাবে।
+        <section id="topperPage" class="page-section" style="display:none;">
+            <div class="section-heading">
+                <h2>3 MATCH POINT TABLE TOPPER</h2>
+                <p>Top squads by aggregate points across three matches.</p>
+            </div>
+
+            <div id="topperList">
+                <p class="empty-message">Topper results will appear here.</p>
             </div>
         </section>
 
-        <section id="contact" class="section">
-            <h2>CONTACT US</h2>
-            <p>Welcome to BRS TOURNAMENT.</p>
+        <section id="profilePage" class="page-section" style="display:none;">
+            <div class="section-heading">
+                <h2>MY PROFILE</h2>
+            </div>
+
+            <div class="profile-card">
+                <p>Captain Name</p>
+                <h3 id="profilePlayerName">-</h3>
+
+                <p>Username</p>
+                <h3 id="profileUsername">-</h3>
+
+                <p>Email</p>
+                <h3 id="profileEmail">-</h3>
+
+                <p>Phone</p>
+                <h3 id="profilePhone">-</h3>
+            </div>
         </section>
 
-    </main>
+    </section>
+</main>
 
-    <footer>
-        © 2026 BRS TOURNAMENT. All Rights Reserved.
-    </footer>
+<div id="joinModal" class="modal" style="display:none;">
+    <div class="modal-content">
 
-    <script type="module" src="./script.js"></script>
+        <button type="button" id="closeJoinModal" class="close-btn" data-close-modal>×</button>
+
+        <h2>JOIN YOUR SQUAD</h2>
+        <p id="joinMatchName"></p>
+
+        <form id="joinMatchForm">
+
+            <input type="hidden" id="joinMatchId">
+
+            <label>Squad Name</label>
+            <input type="text" id="squadName" required placeholder="Squad Name">
+
+            <label>Captain Gamer Name</label>
+            <input type="text" id="gamerName1" required placeholder="Captain Gamer Name">
+
+            <label>Player 2 Gamer Name</label>
+            <input type="text" id="gamerName2" required placeholder="Player 2 Gamer Name">
+
+            <label>Player 3 Gamer Name</label>
+            <input type="text" id="gamerName3" required placeholder="Player 3 Gamer Name">
+
+            <label>Player 4 Gamer Name</label>
+            <input type="text" id="gamerName4" required placeholder="Player 4 Gamer Name">
+
+            <div id="paymentFields" style="display:none;">
+                <label>Payment Transaction ID</label>
+                <input type="text" id="transactionId" placeholder="Transaction ID">
+            </div>
+
+            <button type="button" id="confirmJoinBtn" class="primary-btn">
+                CONFIRM SQUAD JOIN
+            </button>
+
+            <p id="joinMessage" class="message"></p>
+        </form>
+    </div>
+</div>
+
+<div id="pointTableModal" class="modal" style="display:none;">
+    <div class="modal-content">
+
+        <button type="button" id="closePointTableModal" class="close-btn" data-close-modal>×</button>
+
+        <h2>🏆 MATCH POINT TABLE</h2>
+        <h3 id="pointTableMatchName"></h3>
+
+        <div id="pointTableContent">
+            <p class="empty-message">Results are not published yet.</p>
+        </div>
+    </div>
+</div>
+
+<div id="roomModal" class="modal" style="display:none;">
+    <div class="modal-content">
+
+        <button type="button" id="closeRoomModal" class="close-btn" data-close-modal>×</button>
+
+        <h2>MATCH ROOM DETAILS</h2>
+
+        <p>Room ID</p>
+        <h3 id="roomId">-</h3>
+
+        <p>Room Password</p>
+        <h3 id="roomPassword">-</h3>
+    </div>
+</div>
+
+<footer class="main-footer">
+    <p>© 2026 BRS TOURNAMENT</p>
+    <p>PLAY TO WIN • FIGHT AS A SQUAD</p>
+</footer>
+
+<script type="module" src="./script.js"></script>
 
 </body>
 </html>
