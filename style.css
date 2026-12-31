@@ -1,3 +1,9 @@
+
+/* =========================================
+   BRS TOURNAMENT - PLAYER APP STYLE
+   BLACK + RED ESPORTS DESIGN
+========================================= */
+
 * {
     margin: 0;
     padding: 0;
@@ -13,183 +19,404 @@ body {
     color: #fff;
     font-family: Arial, sans-serif;
     line-height: 1.6;
+    min-height: 100vh;
 }
 
-.header {
-    min-height: 70px;
+button,
+input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* HEADER */
+
+.main-header {
+    width: 100%;
+    min-height: 65px;
+    padding: 12px 18px;
     background: #111;
-    padding: 15px 18px;
+    border-bottom: 2px solid #e60000;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid #ff2020;
+    justify-content: space-between;
     position: sticky;
     top: 0;
     z-index: 1000;
 }
 
-.logo {
-    font-size: 20px;
+.main-header h1,
+.main-header .logo {
+    color: #fff;
+    font-size: 21px;
     font-weight: 900;
 }
 
-.logo span {
+.main-header span {
     color: #ff2020;
 }
 
-.menu-btn {
+#logoutBtn {
     background: #e60000;
     color: white;
     border: none;
-    padding: 8px 14px;
-    font-size: 22px;
-    border-radius: 5px;
+    border-radius: 6px;
+    padding: 9px 15px;
+    font-weight: bold;
 }
 
-.menu {
-    display: none;
-    flex-direction: column;
-    background: #151515;
+/* COMMON SECTIONS */
+
+section {
+    width: 100%;
 }
 
-.menu.show {
+#authSection,
+#dashboardSection {
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px 15px;
+}
+
+/* AUTH */
+
+#authSection {
+    min-height: calc(100vh - 65px);
     display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 }
 
-.menu a {
+#authSection h2 {
+    color: #ff2020;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+#loginForm,
+#registerForm {
+    width: 100%;
+    max-width: 420px;
+    background: #151515;
+    padding: 24px;
+    border: 1px solid #333;
+    border-top: 3px solid #e60000;
+    border-radius: 12px;
+    margin: 12px auto;
+}
+
+#authSection input {
+    width: 100%;
+    padding: 14px;
+    margin: 9px 0;
+    background: #080808;
+    color: #fff;
+    border: 1px solid #444;
+    border-radius: 6px;
+    outline: none;
+    font-size: 15px;
+}
+
+#authSection input:focus {
+    border-color: #ff2020;
+}
+
+#authSection button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    background: #e60000;
     color: white;
-    text-decoration: none;
-    padding: 13px 20px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+#showLoginBtn,
+#showRegisterBtn {
+    background: #222 !important;
+    border: 1px solid #555 !important;
+}
+
+#loginMessage,
+#registerMessage,
+#joinMessage {
+    color: #ff7777;
+    font-size: 13px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* DASHBOARD */
+
+#welcomePlayerName {
+    color: #ff3030;
+    text-align: center;
+    margin: 15px 0 20px;
+    font-size: 22px;
+}
+
+/* NAVIGATION */
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 12px 0;
+    margin-bottom: 20px;
     border-bottom: 1px solid #333;
 }
 
-.menu a:hover {
-    color: #ff2020;
-}
-
-.hero {
-    min-height: 430px;
-    padding: 70px 18px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    background: linear-gradient(135deg, #350000, #080808 75%);
-}
-
-.tag {
-    color: #ff3030;
-    letter-spacing: 3px;
-    font-weight: bold;
-}
-
-.hero h1 {
-    font-size: 30px;
-    line-height: 1.3;
-    margin: 25px 0;
-    font-weight: 900;
-}
-
-.hero h1 span {
-    color: #ff2020;
-}
-
-.hero p {
-    color: #ccc;
-}
-
-.btn {
-    display: inline-block;
-    background: #e60000;
+nav button {
+    background: #191919;
     color: white;
-    padding: 13px 22px;
-    border: 1px solid #ff2020;
+    border: 1px solid #444;
     border-radius: 6px;
+    padding: 10px 13px;
+    font-size: 13px;
     font-weight: bold;
-    text-decoration: none;
-    margin-top: 15px;
-    cursor: pointer;
 }
 
-.btn:hover {
-    background: #ff3030;
+nav button:hover,
+nav button.active {
+    background: #e60000;
+    border-color: #ff3030;
 }
 
-.section {
-    padding: 45px 15px;
-    text-align: center;
-}
+/* PAGE CONTENT */
 
-.section h2 {
+#dashboardSection h2 {
     color: #ff3030;
     font-size: 22px;
-    margin-bottom: 25px;
+    margin: 20px 0;
+    text-align: center;
 }
 
-.tournament-card {
+#matchesList,
+#myMatchesList,
+#championsList,
+#topperList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 15px;
+}
+
+/* CARDS */
+
+.tournament-card,
+.match-card,
+.champion-card,
+.topper-card,
+.player-card,
+.entry-card,
+.payment-card {
     width: 100%;
-    max-width: 450px;
-    margin: 20px auto;
-    padding: 22px;
-    background: #171717;
-    border: 1px solid #ff2020;
-    border-radius: 12px;
-}
-
-.tournament-card h3 {
-    color: #ff3030;
-    margin-bottom: 15px;
-}
-
-.tournament-card p {
-    color: #ccc;
+    background: #151515;
+    border: 1px solid #333;
+    border-left: 3px solid #e60000;
+    border-radius: 10px;
+    padding: 18px;
     margin: 12px 0;
     overflow-wrap: anywhere;
 }
 
-#account input {
+.tournament-card h3,
+.match-card h3,
+.champion-card h3,
+.topper-card h3 {
+    color: #ff3030;
+    margin-bottom: 12px;
+}
+
+.tournament-card p,
+.match-card p,
+.champion-card p,
+.topper-card p {
+    color: #ccc;
+    margin: 7px 0;
+    font-size: 14px;
+}
+
+/* GENERAL BUTTONS */
+
+button {
+    transition: 0.2s ease;
+}
+
+.tournament-card button,
+.match-card button,
+#dashboardSection button {
+    background: #e60000;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 5px 3px;
+    font-weight: bold;
+}
+
+button:hover {
+    filter: brightness(1.15);
+}
+
+/* PROFILE */
+
+#profilePage {
+    background: #151515;
+    padding: 20px;
+    border: 1px solid #333;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+#profilePage p {
+    padding: 10px 0;
+    border-bottom: 1px solid #333;
+    color: #ddd;
+    overflow-wrap: anywhere;
+}
+
+/* MODALS */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.88);
+    z-index: 2000;
+    overflow-y: auto;
+    padding: 20px 12px;
+}
+
+.modal.active,
+.modal.show {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 480px;
+    background: #171717;
+    border: 1px solid #e60000;
+    border-radius: 12px;
+    padding: 22px;
+    margin: auto;
+}
+
+.modal-content h2,
+.modal-content h3 {
+    color: #ff3030;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.modal-content input {
     display: block;
     width: 100%;
-    padding: 14px;
-    margin: 13px 0;
+    padding: 13px;
+    margin: 10px 0;
     background: #080808;
     color: white;
     border: 1px solid #444;
     border-radius: 6px;
-    font-size: 15px;
+    font-size: 14px;
 }
 
-#account input:focus {
+.modal-content input:focus {
     border-color: #ff2020;
     outline: none;
 }
 
-#account button {
-    width: 100%;
+.modal-content button {
+    padding: 11px 15px;
+    background: #e60000;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    margin: 6px 3px;
+    font-weight: bold;
 }
 
-footer {
-    background: #111;
-    border-top: 1px solid #ff2020;
-    padding: 22px 15px;
+/* POINT TABLE */
+
+#pointTableContent {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#pointTableContent table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 300px;
+}
+
+#pointTableContent th,
+#pointTableContent td {
+    padding: 10px 7px;
+    border: 1px solid #444;
     text-align: center;
-    color: #999;
     font-size: 13px;
 }
 
-@media (min-width: 769px) {
-    .menu {
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
+#pointTableContent th {
+    background: #a90000;
+    color: white;
+}
+
+#pointTableContent tr:nth-child(even) {
+    background: #222;
+}
+
+/* HIDDEN ELEMENTS */
+
+.hidden {
+    display: none !important;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .main-header {
+        padding: 11px 12px;
     }
 
-    .menu a {
-        border: none;
+    .main-header h1,
+    .main-header .logo {
+        font-size: 18px;
     }
 
-    .menu-btn {
-        display: none;
+    #authSection,
+    #dashboardSection {
+        padding: 15px 10px;
+    }
+
+    #loginForm,
+    #registerForm {
+        padding: 18px;
+    }
+
+    #matchesList,
+    #myMatchesList,
+    #championsList,
+    #topperList {
+        grid-template-columns: 1fr;
+    }
+
+    nav button {
+        flex: 1 1 42%;
+    }
+
+    .modal-content {
+        padding: 16px;
     }
 }
