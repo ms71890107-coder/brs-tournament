@@ -1,10 +1,14 @@
-const CACHE_NAME = "brs-tournament-v1";
+
+const CACHE_NAME = "brs-tournament-v2";
 
 const FILES_TO_CACHE = [
     "./",
     "./index.html",
     "./style.css",
     "./script.js",
+    "./admin.html",
+    "./admin-style.css",
+    "./admin-script.js",
     "./manifest.json"
 ];
 
