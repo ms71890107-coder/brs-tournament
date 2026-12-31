@@ -1,39 +1,42 @@
+
 /* =========================================
-BRS TOURNAMENT - ADMIN SCRIPT
-FIREBASE + SQUAD ONLY + RESULTS
+   BRS TOURNAMENT - ADMIN SCRIPT
+   FIREBASE + SQUAD + PAYMENTS + RESULTS
 ========================================= */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
-getAuth,
-signInWithEmailAndPassword,
-signOut,
-onAuthStateChanged
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
-getFirestore,
-collection,
-getDocs,
-addDoc,
-doc,
-setDoc,
-updateDoc,
-getDoc,
-runTransaction,
-serverTimestamp
+    getFirestore,
+    collection,
+    getDocs,
+    addDoc,
+    doc,
+    setDoc,
+    updateDoc,
+    getDoc,
+    runTransaction,
+    serverTimestamp,
+    Timestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
 
 /* FIREBASE CONFIG */
 
 const firebaseConfig = {
-apiKey: "AIzaSyAJNyhp0yDs7AUnxpujsySKy8YMGkdi6eM",
-authDomain: "brs-tournament-3c8b3.firebaseapp.com",
-projectId: "brs-tournament-3c8b3",
-storageBucket: "brs-tournament-3c8b3.firebasestorage.app",
-messagingSenderId: "239134872443",
-appId: "1:239134872443:web:19c43768d56ebf536023de"
+    apiKey: "AIzaSyAJNyhp0yDs7AUnxpujsySKy8YMGkdi6eM",
+    authDomain: "brs-tournament-3c8b3.firebaseapp.com",
+    projectId: "brs-tournament-3c8b3",
+    storageBucket: "brs-tournament-3c8b3.firebasestorage.app",
+    messagingSenderId: "239134872443",
+    appId: "1:239134872443:web:19c43768d56ebf536023de"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -44,698 +47,830 @@ const ADMIN_UID = "h7tMHgudUZXZaJDl9lvnvseJU2H2";
 
 const $ = id => document.getElementById(id);
 
+
+/* COMMON FUNCTIONS */
+
 function message(id, text, success = false) {
-const el = $(id);
-if (!el) return;
-el.textContent = text;
-el.style.color = success ? "#16a34a" : "#ef4444";
+    const el = $(id);
+    if (!el) return;
+
+    el.textContent = text;
+    el.style.color = success ? "#16a34a" : "#ef4444";
 }
 
 function safe(value) {
-return String(value ?? "").replace(/[&<>"']/g, char => ({
-"&": "&",
-"<": "<",
-">": ">",
-'"': """,
-"'": "'"
-})[char]);
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
 }
+
+function formatDate(value) {
+    if (!value) return "";
+
+    if (value.toDate) {
+        return value.toDate().toLocaleString();
+    }
+
+    return String(value);
+}
+
 
 /* ADMIN LOGIN */
 
 window.adminLogin = async function () {
-const email = $("adminEmail")?.value.trim();
-const password = $("adminPassword")?.value;
+    const email = $("adminEmail")?.value.trim();
+    const password = $("adminPassword")?.value;
 
-if (!email || !password) {  
-    message("loginMessage", "Email ও Password লিখুন।");  
-    return;  
-}  
+    if (!email || !password) {
+        message("loginMessage", "Email ও Password লিখুন।");
+        return;
+    }
 
-try {  
-    message("loginMessage", "লগইন হচ্ছে...");  
+    try {
+        message("loginMessage", "লগইন হচ্ছে...");
 
-    const result = await signInWithEmailAndPassword(  
-        auth,  
-        email,  
-        password  
-    );  
+        const result = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
 
-    if (result.user.uid !== ADMIN_UID) {  
-        await signOut(auth);  
-        message("loginMessage", "আপনি অ্যাডমিন নন!");  
-        return;  
-    }  
+        if (result.user.uid !== ADMIN_UID) {
+            await signOut(auth);
+            message("loginMessage", "আপনি অ্যাডমিন নন!");
+            return;
+        }
 
-    message("loginMessage", "লগইন সফল হয়েছে!", true);  
+        message("loginMessage", "লগইন সফল হয়েছে!", true);
 
-} catch (error) {  
-    message("loginMessage", error.message);  
-}
-
+    } catch (error) {
+        console.error(error);
+        message("loginMessage", error.message);
+    }
 };
+
 
 /* ADMIN LOGOUT */
 
 window.adminLogout = async function () {
-try {
-await signOut(auth);
-} catch (error) {
-alert(error.message);
-}
+    try {
+        await signOut(auth);
+    } catch (error) {
+        alert(error.message);
+    }
 };
+
 
 /* AUTH CHECK */
 
 onAuthStateChanged(auth, async user => {
-const login = $("adminLogin");
-const dashboard = $("adminDashboard");
+    const login = $("adminLogin");
+    const dashboard = $("adminDashboard");
 
-if (user && user.uid === ADMIN_UID) {  
-    if (login) login.style.display = "none";  
-    if (dashboard) dashboard.style.display = "block";  
+    if (user && user.uid === ADMIN_UID) {
+        if (login) login.style.display = "none";
+        if (dashboard) dashboard.style.display = "block";
 
-    await refreshDashboard();  
+        await refreshDashboard();
 
-} else {  
-    if (login) login.style.display = "block";  
-    if (dashboard) dashboard.style.display = "none";  
-}
-
+    } else {
+        if (login) login.style.display = "block";
+        if (dashboard) dashboard.style.display = "none";
+    }
 });
+
 
 /* DASHBOARD REFRESH */
 
 async function refreshDashboard() {
-await loadPlayers();
-await loadMatches();
-await loadEntries();
-await loadPayments();
-await loadChampions();
+    await loadPlayers();
+    await loadMatches();
+    await loadEntries();
+    await loadPayments();
+    await loadChampions();
+    await loadResults();
 }
+
 
 /* LOAD PLAYERS */
 
 async function loadPlayers() {
-try {
-const snapshot = await getDocs(collection(db, "players"));
+    try {
+        const snapshot = await getDocs(collection(db, "players"));
 
-if ($("totalPlayers")) {  
-        $("totalPlayers").textContent = snapshot.size;  
-    }  
+        if ($("totalPlayers")) {
+            $("totalPlayers").textContent = snapshot.size;
+        }
 
-    if (!$("playerList")) return;  
+        if (!$("playerList")) return;
 
-    $("playerList").innerHTML = "";  
+        $("playerList").innerHTML = "";
 
-    snapshot.forEach(item => {  
-        const p = item.data();  
+        snapshot.forEach(item => {
+            const p = item.data();
 
-        $("playerList").innerHTML += `  
-            <div class="admin-item">  
-                <b>${safe(p.playerName || p.gamerName || "Player")}</b>  
-                <p>Username: ${safe(p.username || "")}</p>  
-                <p>Email: ${safe(p.email || "")}</p>  
-                <p>Phone: ${safe(p.phone || "")}</p>  
-            </div>  
-        `;  
-    });  
+            $("playerList").innerHTML += `
+                <div class="admin-item">
+                    <b>${safe(p.playerName || "Player")}</b>
+                    <p>Username: ${safe(p.username || "")}</p>
+                    <p>Email: ${safe(p.email || "")}</p>
+                    <p>Phone: ${safe(p.phone || "")}</p>
+                </div>
+            `;
+        });
 
-} catch (error) {  
-    console.error("Players:", error);  
+    } catch (error) {
+        console.error("Players:", error);
+    }
 }
 
-}
 
 /* LOAD MATCHES */
 
 async function loadMatches() {
-try {
-const snapshot = await getDocs(collection(db, "matches"));
+    try {
+        const snapshot = await getDocs(collection(db, "matches"));
 
-if ($("totalMatches")) {  
-        $("totalMatches").textContent = snapshot.size;  
-    }  
+        const matches = snapshot.docs.map(item => ({
+            id: item.id,
+            ...item.data()
+        }));
 
-    const matches = [];  
+        matches.sort((a, b) =>
+            String(a.matchDate || "").localeCompare(
+                String(b.matchDate || "")
+            )
+        );
 
-    snapshot.forEach(item => {  
-        matches.push({  
-            id: item.id,  
-            ...item.data()  
-        });  
-    });  
+        if ($("totalMatches")) {
+            $("totalMatches").textContent = matches.length;
+        }
 
-    matches.sort((a, b) => {  
-        const dateA = a.createdAt?.seconds || 0;  
-        const dateB = b.createdAt?.seconds || 0;  
-        return dateB - dateA;  
-    });  
+        const selects = [
+            "roomMatchSelect",
+            "resultMatchSelect",
+            "championMatchSelect"
+        ];
 
-    const selects = [  
-        "roomMatchSelect",  
-        "resultMatchSelect",  
-        "championMatchSelect"  
-    ];  
+        selects.forEach(id => {
+            const select = $(id);
+            if (!select) return;
 
-    selects.forEach(id => {  
-        const select = $(id);  
-        if (!select) return;  
+            const previous = select.value;
 
-        const oldValue = select.value;  
+            select.innerHTML = '<option value="">ম্যাচ নির্বাচন করুন</option>';
 
-        select.innerHTML =  
-            '<option value="">ম্যাচ নির্বাচন করুন</option>';  
+            matches.forEach(match => {
+                select.innerHTML += `
+                    <option value="${safe(match.id)}">
+                        ${safe(match.matchName || "Match")}
+                    </option>
+                `;
+            });
 
-        matches.forEach(match => {  
-            select.innerHTML += `  
-                <option value="${safe(match.id)}">  
-                    ${safe(match.matchName || "Match")}  
-                </option>  
-            `;  
-        });  
+            if (matches.some(match => match.id === previous)) {
+                select.value = previous;
+            }
+        });
 
-        if (matches.some(m => m.id === oldValue)) {  
-            select.value = oldValue;  
-        }  
-    });  
+        if ($("matchList")) {
+            $("matchList").innerHTML = "";
 
-    if ($("matchList")) {  
-        $("matchList").innerHTML = "";  
+            if (matches.length === 0) {
+                $("matchList").innerHTML = "<p>কোনো ম্যাচ নেই।</p>";
+            }
 
-        matches.forEach(match => {  
-            $("matchList").innerHTML += `  
-                <div class="admin-item">  
-                    <b>${safe(match.matchName || "Match")}</b>  
-                    <p>Mode: Squad Only</p>  
-                    <p>Date: ${safe(match.matchDate || "")}</p>  
-                    <p>Entry Fee: ৳${safe(match.matchPrice ?? 0)}</p>  
-                    <p>Player Count: ${safe(match.playerCount ?? 0)}</p>  
-                </div>  
-            `;  
-        });  
-    }  
+            matches.forEach(match => {
+                $("matchList").innerHTML += `
+                    <div class="admin-item">
+                        <b>${safe(match.matchName || "Match")}</b>
+                        <p>Mode: Squad Only</p>
+                        <p>Date: ${safe(match.matchDate || "")}</p>
+                        <p>Entry Fee: ৳${safe(match.matchPrice ?? 0)}</p>
+                        <p>Player Count: ${Number(match.playerCount || 0)}</p>
+                    </div>
+                `;
+            });
+        }
 
-} catch (error) {  
-    console.error("Matches:", error);  
+    } catch (error) {
+        console.error("Matches:", error);
+    }
 }
 
-}
 
 /* CREATE MATCH */
 
 window.createMatch = async function () {
-const matchName = $("matchName")?.value.trim();
-const matchDate = $("matchDate")?.value;
-const matchPrice = Number($("matchPrice")?.value || 0);
+    const matchName = $("matchName")?.value.trim();
+    const matchDate = $("matchDate")?.value;
+    const matchPrice = Number($("matchPrice")?.value || 0);
 
-if (!matchName || !matchDate) {  
-    message("matchMessage", "ম্যাচের নাম ও তারিখ দিন।");  
-    return;  
-}  
+    if (!matchName || !matchDate) {
+        message("matchMessage", "ম্যাচের নাম ও তারিখ দিন।");
+        return;
+    }
 
-if (!Number.isFinite(matchPrice) || matchPrice < 0) {  
-    message("matchMessage", "সঠিক Entry Fee দিন।");  
-    return;  
-}  
+    if (!Number.isFinite(matchPrice) || matchPrice < 0) {
+        message("matchMessage", "সঠিক Entry Fee দিন।");
+        return;
+    }
 
-try {  
-    await addDoc(collection(db, "matches"), {  
-        matchName,  
-        matchMode: "Squad",  
-        matchDate,  
-        matchPrice,  
-        playerCount: 0,  
-        createdAt: serverTimestamp()  
-    });  
+    try {
+        await addDoc(collection(db, "matches"), {
+            matchName,
+            matchMode: "Squad",
+            matchDate,
+            matchPrice,
+            playerCount: 0,
+            createdAt: serverTimestamp()
+        });
 
-    message("matchMessage", "ম্যাচ তৈরি হয়েছে!", true);  
+        message("matchMessage", "ম্যাচ তৈরি হয়েছে!", true);
 
-    $("matchName").value = "";  
-    $("matchDate").value = "";  
-    $("matchPrice").value = "";  
+        $("matchName").value = "";
+        $("matchDate").value = "";
+        $("matchPrice").value = "";
 
-    await loadMatches();  
+        await loadMatches();
 
-} catch (error) {  
-    message("matchMessage", error.message);  
-}
-
+    } catch (error) {
+        console.error(error);
+        message("matchMessage", error.message);
+    }
 };
+
 
 /* LOAD SQUAD ENTRIES */
 
 async function loadEntries() {
-try {
-const matches = await getDocs(collection(db, "matches"));
+    try {
+        const matches = await getDocs(collection(db, "matches"));
 
-if (!$("entryList")) return;  
+        if (!$("entryList")) return;
 
-    $("entryList").innerHTML = "";  
+        $("entryList").innerHTML = "";
 
-    for (const matchDoc of matches.docs) {  
-        const entries = await getDocs(  
-            collection(db, "matches", matchDoc.id, "entries")  
-        );  
+        for (const matchDoc of matches.docs) {
+            const entries = await getDocs(
+                collection(db, "matches", matchDoc.id, "entries")
+            );
 
-        entries.forEach(entryDoc => {  
-            const e = entryDoc.data();  
+            entries.forEach(entryDoc => {
+                const e = entryDoc.data();
 
-            const gamers = Array.isArray(e.gamerNames)  
-                ? e.gamerNames.map(safe).join(", ")  
-                : "";  
+                const gamers = Array.isArray(e.gamerNames)
+                    ? e.gamerNames.map(safe).join(", ")
+                    : "";
 
-            $("entryList").innerHTML += `  
-                <div class="admin-item">  
-                    <b>Match: ${safe(matchDoc.data().matchName || "")}</b>  
-                    <p>Squad: ${safe(e.squadName || "")}</p>  
-                    <p>Players: ${gamers}</p>  
-                    <p>Status: ${safe(e.status || "")}</p>  
-                    <p>Player UID: ${safe(e.userId || entryDoc.id)}</p>  
-                </div>  
-            `;  
-        });  
-    }  
+                $("entryList").innerHTML += `
+                    <div class="admin-item">
+                        <b>Match: ${safe(matchDoc.data().matchName || "")}</b>
+                        <p>Squad: ${safe(e.squadName || "")}</p>
+                        <p>Players: ${gamers}</p>
+                        <p>Status: ${safe(e.status || "")}</p>
+                        <p>Player UID: ${safe(e.userId || entryDoc.id)}</p>
+                    </div>
+                `;
+            });
+        }
 
-} catch (error) {  
-    console.error("Entries:", error);  
+        if (!$("entryList").innerHTML) {
+            $("entryList").innerHTML = "<p>কোনো Squad Join করেনি।</p>";
+        }
+
+    } catch (error) {
+        console.error("Entries:", error);
+    }
 }
 
-}
 
 /* LOAD PAYMENTS */
 
 async function loadPayments() {
-try {
-const snapshot = await getDocs(collection(db, "payments"));
+    try {
+        const snapshot = await getDocs(collection(db, "payments"));
 
-const pending = snapshot.docs.filter(  
-        item => item.data().status === "pending"  
-    );  
+        const pending = snapshot.docs.filter(
+            item => item.data().status === "pending"
+        );
 
-    if ($("pendingPayments")) {  
-        $("pendingPayments").textContent = pending.length;  
-    }  
+        if ($("pendingPayments")) {
+            $("pendingPayments").textContent = pending.length;
+        }
 
-    if (!$("paymentList")) return;  
+        if (!$("paymentList")) return;
 
-    $("paymentList").innerHTML = "";  
+        $("paymentList").innerHTML = "";
 
-    for (const item of pending) {  
-        const p = item.data();  
+        if (pending.length === 0) {
+            $("paymentList").innerHTML = "<p>কোনো Pending Payment নেই।</p>";
+            return;
+        }
 
-        $("paymentList").innerHTML += `  
-            <div class="admin-item">  
-                <p>Match ID: ${safe(p.matchId)}</p>  
-                <p>Player UID: ${safe(p.userId)}</p>  
-                <p>Transaction ID: ${safe(p.transactionId)}</p>  
+        pending.forEach(item => {
+            const p = item.data();
 
-                <button onclick="approvePayment('${safe(item.id)}')">  
-                    APPROVE  
-                </button>  
+            $("paymentList").innerHTML += `
+                <div class="admin-item">
+                    <p>Squad: ${safe(p.squadName || "")}</p>
+                    <p>Match ID: ${safe(p.matchId)}</p>
+                    <p>Player UID: ${safe(p.userId)}</p>
+                    <p>Transaction ID: ${safe(p.transactionId)}</p>
 
-                <button onclick="rejectPayment('${safe(item.id)}')">  
-                    REJECT  
-                </button>  
-            </div>  
-        `;  
-    }  
+                    <button type="button"
+                        onclick="approvePayment('${safe(item.id)}')">
+                        APPROVE
+                    </button>
 
-} catch (error) {  
-    console.error("Payments:", error);  
+                    <button type="button"
+                        onclick="rejectPayment('${safe(item.id)}')">
+                        REJECT
+                    </button>
+                </div>
+            `;
+        });
+
+    } catch (error) {
+        console.error("Payments:", error);
+    }
 }
 
-}
 
 /* APPROVE PAYMENT */
 
 window.approvePayment = async function (paymentId) {
-if (!confirm("এই পেমেন্টটি Approve করবেন?")) return;
+    if (!confirm("এই পেমেন্টটি Approve করবেন?")) return;
 
-try {  
-    const paymentRef = doc(db, "payments", paymentId);  
+    try {
+        const paymentRef = doc(db, "payments", paymentId);
 
-    await runTransaction(db, async transaction => {  
-        const paymentSnap = await transaction.get(paymentRef);  
+        await runTransaction(db, async transaction => {
+            const paymentSnap = await transaction.get(paymentRef);
 
-        if (!paymentSnap.exists()) {  
-            throw new Error("Payment পাওয়া যায়নি।");  
-        }  
+            if (!paymentSnap.exists()) {
+                throw new Error("Payment পাওয়া যায়নি।");
+            }
 
-        const payment = paymentSnap.data();  
+            const payment = paymentSnap.data();
 
-        if (payment.status !== "pending") {  
-            throw new Error("এই পেমেন্ট আগে প্রসেস করা হয়েছে।");  
-        }  
+            if (payment.status !== "pending") {
+                throw new Error("এই Payment আগে প্রসেস করা হয়েছে।");
+            }
 
-        const matchRef = doc(db, "matches", payment.matchId);  
+            const matchRef = doc(db, "matches", payment.matchId);
 
-        const entryRef = doc(  
-            db,  
-            "matches",  
-            payment.matchId,  
-            "entries",  
-            payment.userId  
-        );  
+            const entryRef = doc(
+                db,
+                "matches",
+                payment.matchId,
+                "entries",
+                payment.userId
+            );
 
-        const matchSnap = await transaction.get(matchRef);  
-        const entrySnap = await transaction.get(entryRef);  
+            const approvedRef = doc(
+                db,
+                "matches",
+                payment.matchId,
+                "approvedPlayers",
+                payment.userId
+            );
 
-        if (!matchSnap.exists() || !entrySnap.exists()) {  
-            throw new Error("Match অথবা Squad Entry পাওয়া যায়নি।");  
-        }  
+            const matchSnap = await transaction.get(matchRef);
+            const entrySnap = await transaction.get(entryRef);
 
-        const entry = entrySnap.data();  
+            if (!matchSnap.exists() || !entrySnap.exists()) {
+                throw new Error("Match অথবা Squad Entry পাওয়া যায়নি।");
+            }
 
-        if (entry.status === "confirmed") {  
-            transaction.update(paymentRef, {  
-                status: "approved"  
-            });  
-            return;  
-        }  
+            const entry = entrySnap.data();
 
-        if (entry.status !== "pending") {  
-            throw new Error("এই Squad Entry আর pending নেই।");  
-        }  
+            if (entry.status !== "pending") {
+                throw new Error("এই Squad Entry আর Pending নেই।");
+            }
 
-        const currentCount = Number(  
-            matchSnap.data().playerCount || 0  
-        );  
+            const matchData = matchSnap.data();
 
-        transaction.update(entryRef, {  
-            status: "confirmed"  
-        });  
+            if (Number(matchData.matchPrice || 0) <= 0) {
+                throw new Error("এটি Paid Match নয়।");
+            }
 
-        transaction.update(matchRef, {  
-            playerCount: currentCount + 4  
-        });  
+            transaction.update(entryRef, {
+                status: "confirmed"
+            });
 
-        transaction.update(paymentRef, {  
-            status: "approved"  
-        });  
-    });  
+            transaction.set(approvedRef, {
+                userId: payment.userId,
+                matchId: payment.matchId,
+                squadName: entry.squadName,
+                approvedAt: serverTimestamp()
+            });
 
-    alert("Payment approved!");  
-    await refreshDashboard();  
+            transaction.update(matchRef, {
+                playerCount: Number(matchData.playerCount || 0) + 4
+            });
 
-} catch (error) {  
-    alert(error.message);  
-}
+            transaction.update(paymentRef, {
+                status: "approved",
+                approvedAt: serverTimestamp()
+            });
+        });
 
+        alert("Payment Approved হয়েছে!");
+        await refreshDashboard();
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
 };
+
 
 /* REJECT PAYMENT */
 
 window.rejectPayment = async function (paymentId) {
-if (!confirm("এই পেমেন্টটি Reject করবেন?")) return;
+    if (!confirm("এই পেমেন্টটি Reject করবেন?")) return;
 
-try {  
-    const paymentRef = doc(db, "payments", paymentId);  
-    const paymentSnap = await getDoc(paymentRef);  
+    try {
+        const paymentRef = doc(db, "payments", paymentId);
 
-    if (!paymentSnap.exists()) {  
-        throw new Error("Payment পাওয়া যায়নি।");  
-    }  
+        await runTransaction(db, async transaction => {
+            const paymentSnap = await transaction.get(paymentRef);
 
-    const payment = paymentSnap.data();  
+            if (!paymentSnap.exists()) {
+                throw new Error("Payment পাওয়া যায়নি।");
+            }
 
-    if (payment.status !== "pending") {  
-        throw new Error("এই পেমেন্ট আগে প্রসেস করা হয়েছে।");  
-    }  
+            const payment = paymentSnap.data();
 
-    const entryRef = doc(  
-        db,  
-        "matches",  
-        payment.matchId,  
-        "entries",  
-        payment.userId  
-    );  
+            if (payment.status !== "pending") {
+                throw new Error("এই Payment আগে প্রসেস করা হয়েছে।");
+            }
 
-    const entrySnap = await getDoc(entryRef);  
+            const entryRef = doc(
+                db,
+                "matches",
+                payment.matchId,
+                "entries",
+                payment.userId
+            );
 
-    await updateDoc(paymentRef, {  
-        status: "rejected"  
-    });  
+            const entrySnap = await transaction.get(entryRef);
 
-    if (entrySnap.exists() && entrySnap.data().status === "pending") {  
-        await updateDoc(entryRef, {  
-            status: "rejected"  
-        });  
-    }  
+            transaction.update(paymentRef, {
+                status: "rejected",
+                rejectedAt: serverTimestamp()
+            });
 
-    alert("Payment rejected.");  
-    await refreshDashboard();  
+            if (entrySnap.exists() && entrySnap.data().status === "pending") {
+                transaction.update(entryRef, {
+                    status: "rejected"
+                });
+            }
+        });
 
-} catch (error) {  
-    alert(error.message);  
-}
+        alert("Payment Rejected হয়েছে।");
+        await refreshDashboard();
 
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
 };
+
 
 /* SAVE ROOM DETAILS */
 
 window.saveRoomDetails = async function () {
-const matchId = $("roomMatchSelect")?.value;
-const roomId = $("roomId")?.value.trim();
-const roomPassword = $("roomPassword")?.value.trim();
-const releaseTime = $("releaseTime")?.value || "";
-const expiryTime = $("expiryTime")?.value || "";
+    const matchId = $("roomMatchSelect")?.value;
+    const roomId = $("roomId")?.value.trim();
+    const roomPassword = $("roomPassword")?.value.trim();
+    const releaseValue = $("releaseTime")?.value;
+    const expiryValue = $("expiryTime")?.value;
 
-if (!matchId || !roomId || !roomPassword) {  
-    message("roomMessage", "ম্যাচ, Room ID এবং Password দিন।");  
-    return;  
-}  
+    if (!matchId || !roomId || !roomPassword || !releaseValue || !expiryValue) {
+        message("roomMessage", "সব Room Details পূরণ করুন।");
+        return;
+    }
 
-try {  
-    await setDoc(doc(db, "roomSecrets", matchId), {  
-        matchId,  
-        roomId,  
-        roomPassword,  
-        releaseTime,  
-        expiryTime,  
-        updatedAt: serverTimestamp()  
-    });  
+    const releaseDate = new Date(releaseValue);
+    const expiryDate = new Date(expiryValue);
 
-    message("roomMessage", "Room details সেভ হয়েছে!", true);  
+    if (
+        Number.isNaN(releaseDate.getTime()) ||
+        Number.isNaN(expiryDate.getTime()) ||
+        expiryDate <= releaseDate
+    ) {
+        message("roomMessage", "সঠিক Release ও Expiry সময় দিন।");
+        return;
+    }
 
-} catch (error) {  
-    message("roomMessage", error.message);  
-}
+    try {
+        await setDoc(doc(db, "roomSecrets", matchId), {
+            matchId,
+            roomId,
+            roomPassword,
+            releaseAt: Timestamp.fromDate(releaseDate),
+            expiresAt: Timestamp.fromDate(expiryDate),
+            updatedAt: serverTimestamp()
+        });
 
+        message("roomMessage", "Room Details সেভ হয়েছে!", true);
+
+    } catch (error) {
+        console.error(error);
+        message("roomMessage", error.message);
+    }
 };
+
 
 /* SAVE MATCH RESULT */
 
 window.saveMatchResult = async function () {
-const matchId = $("resultMatchSelect")?.value;
-const squadName = $("resultSquadName")?.value.trim();
-const killPoints = Number($("killPoints")?.value);
-const positionPoints = Number($("positionPoints")?.value);
+    const matchId = $("resultMatchSelect")?.value;
+    const squadName = $("resultSquadName")?.value.trim();
+    const killPoints = Number($("killPoints")?.value);
+    const positionPoints = Number($("positionPoints")?.value);
 
-if (!matchId || !squadName) {  
-    message("resultMessage", "ম্যাচ ও Squad Name দিন।");  
-    return;  
-}  
+    if (!matchId || !squadName) {
+        message("resultMessage", "ম্যাচ ও Squad Name দিন।");
+        return;
+    }
 
-if (  
-    !Number.isFinite(killPoints) ||  
-    !Number.isFinite(positionPoints) ||  
-    killPoints < 0 ||  
-    positionPoints < 0  
-) {  
-    message("resultMessage", "সঠিক পয়েন্ট লিখুন।");  
-    return;  
-}  
+    if (
+        !Number.isFinite(killPoints) ||
+        !Number.isFinite(positionPoints) ||
+        killPoints < 0 ||
+        positionPoints < 0
+    ) {
+        message("resultMessage", "সঠিক পয়েন্ট লিখুন।");
+        return;
+    }
 
-try {  
-    const resultsRef = collection(  
-        db,  
-        "matches",  
-        matchId,  
-        "results"  
-    );  
+    try {
+        const matchSnap = await getDoc(doc(db, "matches", matchId));
 
-    const existing = await getDocs(resultsRef);  
+        if (!matchSnap.exists()) {
+            throw new Error("Match পাওয়া যায়নি।");
+        }
 
-    const duplicate = existing.docs.some(item =>  
-        String(item.data().squadName || "").trim().toLowerCase() ===  
-        squadName.toLowerCase()  
-    );  
+        const entries = await getDocs(
+            collection(db, "matches", matchId, "entries")
+        );
 
-    if (duplicate) {  
-        message("resultMessage", "এই Squad-এর Result আগে দেওয়া হয়েছে।");  
-        return;  
-    }  
+        const validSquad = entries.docs.some(item => {
+            const entry = item.data();
 
-    await addDoc(resultsRef, {  
-        matchId,  
-        squadName,  
-        killPoints,  
-        positionPoints,  
-        totalPoints: killPoints + positionPoints,  
-        published: false,  
-        createdAt: serverTimestamp()  
-    });  
+            return entry.status === "confirmed" &&
+                String(entry.squadName || "").trim().toLowerCase() ===
+                squadName.toLowerCase();
+        });
 
-    message("resultMessage", "Result সেভ হয়েছে!", true);  
+        if (!validSquad) {
+            throw new Error("এই ম্যাচে এই Squad Confirmed অবস্থায় নেই।");
+        }
 
-    $("resultSquadName").value = "";  
-    $("killPoints").value = "";  
-    $("positionPoints").value = "";  
+        const resultsRef = collection(
+            db,
+            "matches",
+            matchId,
+            "results"
+        );
 
-    await loadResults();  
+        const existing = await getDocs(resultsRef);
 
-} catch (error) {  
-    message("resultMessage", error.message);  
-}
+        const duplicate = existing.docs.some(item =>
+            String(item.data().squadName || "").trim().toLowerCase() ===
+            squadName.toLowerCase()
+        );
 
+        if (duplicate) {
+            throw new Error("এই Squad-এর Result আগে দেওয়া হয়েছে।");
+        }
+
+        await addDoc(resultsRef, {
+            matchId,
+            squadName,
+            killPoints,
+            positionPoints,
+            totalPoints: killPoints + positionPoints,
+            published: false,
+            createdAt: serverTimestamp()
+        });
+
+        message("resultMessage", "Result সেভ হয়েছে!", true);
+
+        $("resultSquadName").value = "";
+        $("killPoints").value = "";
+        $("positionPoints").value = "";
+
+        await loadResults();
+
+    } catch (error) {
+        console.error(error);
+        message("resultMessage", error.message);
+    }
 };
+
 
 /* LOAD RESULTS */
 
 async function loadResults() {
-const matchId = $("resultMatchSelect")?.value;
+    const matchId = $("resultMatchSelect")?.value;
 
-if (!matchId || !$("adminResultList")) return;  
+    if (!matchId || !$("adminResultList")) return;
 
-try {  
-    const snapshot = await getDocs(  
-        collection(db, "matches", matchId, "results")  
-    );  
+    try {
+        const snapshot = await getDocs(
+            collection(db, "matches", matchId, "results")
+        );
 
-    $("adminResultList").innerHTML = "";  
+        $("adminResultList").innerHTML = "";
 
-    snapshot.forEach(item => {  
-        const r = item.data();  
+        if (snapshot.empty) {
+            $("adminResultList").innerHTML = "<p>এখনো Result দেওয়া হয়নি।</p>";
+            return;
+        }
 
-        $("adminResultList").innerHTML += `  
-            <div class="admin-item">  
-                <b>${safe(r.squadName)}</b>  
-                <p>Kill Points: ${safe(r.killPoints)}</p>  
-                <p>Position Points: ${safe(r.positionPoints)}</p>  
-                <p>Total Points: ${safe(r.totalPoints)}</p>  
-                <p>Status: ${r.published ? "Published" : "Not Published"}</p>  
-            </div>  
-        `;  
-    });  
+        snapshot.forEach(item => {
+            const r = item.data();
 
-} catch (error) {  
-    console.error("Results:", error);  
+            $("adminResultList").innerHTML += `
+                <div class="admin-item">
+                    <b>${safe(r.squadName)}</b>
+                    <p>Kill Points: ${Number(r.killPoints || 0)}</p>
+                    <p>Position Points: ${Number(r.positionPoints || 0)}</p>
+                    <p>Total Points: ${Number(r.totalPoints || 0)}</p>
+                    <p>Status: ${r.published ? "Published" : "Not Published"}</p>
+                </div>
+            `;
+        });
+
+    } catch (error) {
+        console.error("Results:", error);
+    }
 }
 
-}
 
 /* PUBLISH MATCH RESULTS */
 
 window.publishMatchResults = async function () {
-const matchId = $("resultMatchSelect")?.value;
+    const matchId = $("resultMatchSelect")?.value;
 
-if (!matchId) {  
-    message("publishMessage", "আগে ম্যাচ নির্বাচন করুন।");  
-    return;  
-}  
+    if (!matchId) {
+        message("publishMessage", "আগে ম্যাচ নির্বাচন করুন।");
+        return;
+    }
 
-if (!confirm("এই ম্যাচের সব Result প্রকাশ করবেন?")) return;  
+    if (!confirm("এই ম্যাচের সব Result প্রকাশ করবেন?")) return;
 
-try {  
-    const resultsRef = collection(  
-        db,  
-        "matches",  
-        matchId,  
-        "results"  
-    );  
+    try {
+        const resultsRef = collection(
+            db,
+            "matches",
+            matchId,
+            "results"
+        );
 
-    const snapshot = await getDocs(resultsRef);  
+        const snapshot = await getDocs(resultsRef);
 
-    if (snapshot.empty) {  
-        message("publishMessage", "প্রকাশ করার মতো Result নেই।");  
-        return;  
-    }  
+        if (snapshot.empty) {
+            message("publishMessage", "প্রকাশ করার মতো Result নেই।");
+            return;
+        }
 
-    for (const item of snapshot.docs) {  
-        await updateDoc(item.ref, {  
-            published: true  
-        });  
-    }  
+        for (const item of snapshot.docs) {
+            await updateDoc(item.ref, {
+                published: true,
+                publishedAt: serverTimestamp()
+            });
+        }
 
-    message("publishMessage", "সব Result প্রকাশ হয়েছে!", true);  
-    await loadResults();  
+        message("publishMessage", "সব Result প্রকাশ হয়েছে!", true);
+        await loadResults();
 
-} catch (error) {  
-    message("publishMessage", error.message);  
-}
-
+    } catch (error) {
+        console.error(error);
+        message("publishMessage", error.message);
+    }
 };
+
 
 /* ADD CHAMPION */
 
 window.addChampion = async function () {
-const matchId = $("championMatchSelect")?.value;
-const squadName = $("championSquadName")?.value.trim();
-const description = $("championDescription")?.value.trim();
+    const matchId = $("championMatchSelect")?.value;
+    const squadName = $("championSquadName")?.value.trim();
+    const description = $("championDescription")?.value.trim();
 
-if (!matchId || !squadName) {  
-    message("championMessage", "ম্যাচ ও Squad Name দিন।");  
-    return;  
-}  
+    if (!matchId || !squadName) {
+        message("championMessage", "ম্যাচ ও Squad Name দিন।");
+        return;
+    }
 
-try {  
-    const matchSnap = await getDoc(doc(db, "matches", matchId));  
+    try {
+        const matchSnap = await getDoc(doc(db, "matches", matchId));
 
-    if (!matchSnap.exists()) {  
-        throw new Error("Match পাওয়া যায়নি।");  
-    }  
+        if (!matchSnap.exists()) {
+            throw new Error("Match পাওয়া যায়নি।");
+        }
 
-    await addDoc(collection(db, "champions"), {  
-        matchId,  
-        matchName: matchSnap.data().matchName || "",  
-        squadName,  
-        description,  
-        createdAt: serverTimestamp()  
-    });  
+        const entries = await getDocs(
+            collection(db, "matches", matchId, "entries")
+        );
 
-    message("championMessage", "Champion যোগ হয়েছে!", true);  
+        const validSquad = entries.docs.some(item => {
+            const entry = item.data();
 
-    $("championSquadName").value = "";  
-    $("championDescription").value = "";  
+            return entry.status === "confirmed" &&
+                String(entry.squadName || "").trim().toLowerCase() ===
+                squadName.toLowerCase();
+        });
 
-    await loadChampions();  
+        if (!validSquad) {
+            throw new Error("এই ম্যাচে Squad Confirmed নয়।");
+        }
 
-} catch (error) {  
-    message("championMessage", error.message);  
+        const existing = await getDocs(
+            queryChampionsForMatch(matchId)
+        );
+
+        const duplicate = existing.docs.some(item =>
+            String(item.data().squadName || "").trim().toLowerCase() ===
+            squadName.toLowerCase()
+        );
+
+        if (duplicate) {
+            throw new Error("এই Squad-এর Champion Entry আগে আছে।");
+        }
+
+        await addDoc(collection(db, "champions"), {
+            matchId,
+            matchName: matchSnap.data().matchName || "",
+            squadName,
+            description,
+            createdAt: serverTimestamp()
+        });
+
+        message("championMessage", "Champion যোগ হয়েছে!", true);
+
+        $("championSquadName").value = "";
+        $("championDescription").value = "";
+
+        await loadChampions();
+
+    } catch (error) {
+        console.error(error);
+        message("championMessage", error.message);
+    }
+};
+
+
+/* CHAMPION QUERY */
+
+function queryChampionsForMatch(matchId) {
+    return collection(db, "champions");
 }
 
-};
 
 /* LOAD CHAMPIONS */
 
 async function loadChampions() {
-try {
-const snapshot = await getDocs(collection(db, "champions"));
+    try {
+        const snapshot = await getDocs(collection(db, "champions"));
 
-if (!$("adminChampionList")) return;  
+        if (!$("adminChampionList")) return;
 
-    $("adminChampionList").innerHTML = "";  
+        $("adminChampionList").innerHTML = "";
 
-    snapshot.forEach(item => {  
-        const c = item.data();  
+        if (snapshot.empty) {
+            $("adminChampionList").innerHTML = "<p>কোনো Champion নেই।</p>";
+            return;
+        }
 
-        $("adminChampionList").innerHTML += `  
-            <div class="admin-item">  
-                <b>${safe(c.squadName)}</b>  
-                <p>Match: ${safe(c.matchName || "")}</p>  
-                <p>${safe(c.description || "")}</p>  
-            </div>  
-        `;  
-    });  
+        snapshot.forEach(item => {
+            const c = item.data();
 
-} catch (error) {  
-    console.error("Champions:", error);  
+            $("adminChampionList").innerHTML += `
+                <div class="admin-item">
+                    <b>${safe(c.squadName)}</b>
+                    <p>Match: ${safe(c.matchName || "")}</p>
+                    <p>${safe(c.description || "")}</p>
+                </div>
+            `;
+        });
+
+    } catch (error) {
+        console.error("Champions:", error);
+    }
 }
 
-}
 
-/* RESULT MATCH CHANGE */
+/* RESULT SELECT CHANGE */
 
 $("resultMatchSelect")?.addEventListener("change", loadResults);
 
